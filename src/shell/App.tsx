@@ -1,18 +1,7 @@
 import { useEffect, useState } from "react";
 import {
-  Activity,
-  BookOpen,
-  BriefcaseBusiness,
-  FileText,
-  Folder,
-  Grid2X2,
-  Landmark,
-  ListTodo,
-  Search,
-  Settings,
-  ShieldCheck,
-  UserRound,
-  Workflow,
+  Activity, BookOpen, BriefcaseBusiness, FileText, Folder, Grid2X2,
+  Landmark, ListTodo, Search, Settings, ShieldCheck, UserRound, Workflow,
 } from "lucide-react";
 import { CommandPalette, type CommandItem } from "./components/CommandPalette";
 import { Inspector, Rail, Sidebar, StatusBar, Topbar } from "./components/ShellChrome";
@@ -25,22 +14,10 @@ import { ModulePlaceholderPage, ProfilePage } from "./pages/PlaceholderPages";
 import { SettingsPage } from "./pages/SettingsPage";
 
 const CORE_PAGES: Record<string, { title: string; description: string }> = {
-  dashboard: {
-    title: "Vue d'ensemble",
-    description: "Un point d'entrée personnalisable pour vos activités.",
-  },
-  settings: {
-    title: "Settings",
-    description: "Préférences d'affichage et configuration du Shell.",
-  },
-  maintenance: {
-    title: "Maintenance",
-    description: "État technique et diagnostic de l'application.",
-  },
-  profil: {
-    title: "Profil",
-    description: "Informations personnelles et professionnelles centralisées.",
-  },
+  dashboard: { title: "Vue d'ensemble", description: "Un point d'entrée personnalisable pour vos activités." },
+  settings: { title: "Settings", description: "Préférences d'affichage et configuration du Shell." },
+  maintenance: { title: "Maintenance", description: "État technique et diagnostic de l'application." },
+  profil: { title: "Profil", description: "Informations personnelles et professionnelles centralisées." },
 };
 
 export default function App() {
@@ -50,13 +27,8 @@ export default function App() {
   const preferences = useShellPreferences();
 
   const activeModule = MODULES.find((module) => module.id === page);
-  const pageInfo = activeModule ?? CORE_PAGES[page] ?? {
-    title: "Page introuvable",
-    description: "Cette destination n'est pas enregistrée dans le Shell.",
-  };
-  const pageTitle = pageInfo.title;
-  const pageDescription = pageInfo.description;
-
+  const pageTitle = activeModule?.name ?? CORE_PAGES[page]?.title ?? "Page introuvable";
+  const pageDescription = activeModule?.description ?? CORE_PAGES[page]?.description ?? "Cette destination n'est pas enregistrée dans le Shell.";
   const notify = (message: string) => setToast(message);
 
   const navigate = (destination: string) => {
@@ -74,7 +46,6 @@ export default function App() {
       }
       if (event.key === "Escape") setPaletteOpen(false);
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
@@ -146,6 +117,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Passer au contenu</a>
       <Topbar
         title={pageTitle}
         onOpenPalette={() => setPaletteOpen(true)}
@@ -153,22 +125,19 @@ export default function App() {
         onToggleSidebar={() => preferences.updatePreferences({ sidebarVisible: !preferences.sidebarVisible })}
         onNotifications={() => notify("Le centre de notifications sera connecté à un service dédié dans une phase ultérieure.")}
       />
-
       <div className="shell-layout">
         <Rail
           page={page}
           onNavigate={navigate}
           onHelp={() => notify("Life is Strange — environnement local-first. Documentation : README.md.")}
         />
-
         {preferences.sidebarVisible ? (
           <>
             <button className="sidebar-backdrop" type="button" aria-label="Fermer la navigation" onClick={closeMobileSidebar} />
             <Sidebar page={page} modules={MODULES} onNavigate={navigate} onClose={closeMobileSidebar} />
           </>
         ) : null}
-
-        <main className="main-panel">
+        <main className="main-panel" id="main-content">
           <div className="main-scroll">
             <div className="breadcrumb">
               <span>Mon espace</span>
@@ -180,14 +149,11 @@ export default function App() {
             {renderPage()}
           </div>
         </main>
-
         {preferences.inspectorVisible ? (
           <Inspector pageTitle={pageTitle} description={pageDescription} onClose={() => preferences.updatePreferences({ inspectorVisible: false })} />
         ) : null}
       </div>
-
       <StatusBar />
-
       {paletteOpen ? <CommandPalette items={commandItems} onClose={() => setPaletteOpen(false)} /> : null}
       {toast ? <div className="toast-message" role="status" aria-live="polite">{toast}</div> : null}
     </div>
