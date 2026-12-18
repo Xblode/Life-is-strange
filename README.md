@@ -1,9 +1,12 @@
 # Life is Strange
 
-Personal desktop-first workspace. The repository is being bootstrapped with a static, modular shell before the Rust Core and business modules are implemented.
+Personal local-first workspace. Phase 1 — static shell foundation.
 
-## Status
+## Run
+`pnpm install` then `pnpm dev`.
 
-Phase 1 — Shell Foundation.
+## Stack
+React 19, TypeScript, Vite, pnpm workspace. Tauri 2 and Rust Core are reserved for the next integration step.
 
-The repository is intentionally code-only at this stage. Do not commit real personal, financial, administrative, or document data.
+## Boundaries
+`src/shell` owns navigation and layout. `packages/*` hold shared contracts and UI. `modules/*` are independent business domains. `apps/desktop` is the native host and `apps/core-server` is reserved for the Rust Core. No real personal or financial data should be committed.
