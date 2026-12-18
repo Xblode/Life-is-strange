@@ -1,146 +1,109 @@
 # Architecture — Life is Strange
 
-## 1. Objectif
+## 1. Vision et état
 
-Life is Strange est un environnement personnel et professionnel local-first. Il regroupe des domaines fonctionnels indépendants dans une application commune, avec un Shell transversal et un Core local destiné à gérer les services partagés et l'accès aux ressources système.
+Life is Strange est un environnement personnel et professionnel **local-first**. Il regroupe des domaines fonctionnels indépendants dans une application commune, avec un Shell transversal et un Core local destiné à gérer les services partagés et l'accès aux ressources système.
 
-L'architecture doit permettre d'ajouter des modules sans transformer le Shell en application monolithique ni créer de dépendances directes entre domaines.
+Le dépôt contient les fondations de la Phase 1 : frontend React, Shell découpé, registre déclaratif de modules, préférences d'interface, documentation et hôte Tauri initial.
 
-## 2. État réel du dépôt
+Ne pas confondre la structure prête à accueillir une fonction avec l'implémentation de cette fonction. Le Core Rust, les bases de données métier, les sauvegardes, les opérations sur les fichiers et les interfaces métier restent hors de cette phase.
 
-Le dépôt est en Phase 1 — Shell Foundation.
+## 2. Stack
 
-| Zone | État actuel |
-|---|---|
-| Frontend | React 19, TypeScript, Vite |
-| Workspace | pnpm workspace initialisé |
-| Shell | première version statique dans `src/shell/App.tsx` et `shell.css` |
-| Design System | dossier initialisé, pas encore une bibliothèque complète |
-| Module SDK | dossier initialisé, contrats à définir |
-| Core Client | dossier initialisé, client à implémenter |
-| Modules | dossiers et README de domaines, interfaces placeholder |
-| Desktop | squelette Tauri 2 / Rust |
-| Core Server | dossier réservé, serveur Core non implémenté |
-| Stockage | aucune couche métier persistante implémentée |
-| Tests / CI | validation automatisée à mettre en place |
+- React 19 et TypeScript strict.
+- Vite pour le serveur de développement et le build frontend.
+- pnpm workspaces.
+- lucide-react pour les icônes.
+- Tauri 2 / Rust pour le wrapper Desktop initial.
 
-La configuration et les scripts doivent être vérifiés dans le dépôt avant chaque intervention. Un fichier README ne signifie pas que le système décrit est déjà opérationnel.
+Les versions sont définies dans package.json et les manifestes. Le dépôt ne fournit pas encore de lockfile pnpm ; l'installation CI est donc effectuée sans mode frozen. Ajouter un lockfile généré par pnpm lors d'une exécution locale validée.
 
-## 3. Stack actuelle
+## 3. Arborescence et responsabilités
 
-- React 19
-- TypeScript
-- Vite
-- pnpm workspaces
-- lucide-react
-- Tauri 2 et Rust pour l'hôte Desktop (squelette initial)
-
-Ne pas introduire un framework ou une dépendance supplémentaire sans bénéfice clair et vérifiable. Les versions réellement installées sont celles définies dans les manifestes et le lockfile lorsqu'il existe.
-
-## 4. Organisation des dossiers
-
-```text
+~~~text
 /
 ├── apps/
-│   ├── desktop/              # Hôte natif Tauri, intégration OS
-│   │   └── src-tauri/        # Code et configuration Rust/Tauri
-│   └── core-server/          # Futur serveur local Rust/Core
+│   ├── desktop/
+│   │   ├── README.md
+│   │   └── src-tauri/             # Hôte natif Tauri / Rust
+│   └── core-server/               # Réservé au futur Core Rust
 ├── packages/
-│   ├── core-client/          # Futur client frontend du Core
-│   ├── design-system/        # Primitives et tokens UI partagés
-│   └── module-sdk/           # Contrats et conventions des modules
+│   ├── core-client/               # Réservé au futur client frontend du Core
+│   ├── design-system/             # Réservé aux primitives UI partagées
+│   └── module-sdk/
+│       ├── package.json
+│       └── src/index.ts           # Contrat ModuleManifest
 ├── modules/
-│   ├── banque/
-│   ├── documents/
-│   ├── fichiers/
-│   ├── notes/
-│   ├── taches/
-│   ├── automatisations/
-│   ├── administration/
-│   ├── projets/
-│   └── crm/
+│   └── <id>/
+│       ├── README.md
+│       └── manifest.ts            # Métadonnées déclaratives du module
 ├── src/
-│   └── shell/                # Shell frontend actuel
-├── docs/
-│   └── architecture/         # Documentation technique
+│   ├── main.tsx
+│   └── shell/
+│       ├── App.tsx                # Composition et orchestration du Shell
+│       ├── components/            # Chrome, primitives, overlays
+│       ├── hooks/                 # Préférences de l'interface
+│       ├── pages/                 # Pages transverses
+│       └── registry/              # Découverte build-time des modules
+├── docs/architecture/
 ├── CLAUDE.md
 ├── Shell.md
 └── architecture.md
-```
+~~~
 
-Cette arborescence décrit le rôle des dossiers présents ou réservés. Ne pas inventer de fichiers ou de capacités absents du dépôt.
+### Shell — src/shell/
 
-## 5. Responsabilités et frontières
+Responsable du layout, de la navigation, de la composition des pages transverses, des préférences de présentation et des overlays globaux. Il ne contient pas les règles métier des domaines, les requêtes SQL, la gestion directe des fichiers ou les intégrations propres à un fournisseur.
 
-### Shell — `src/shell/`
+### Module SDK — packages/module-sdk/
 
-Responsable de :
-- layout et zones persistantes ;
-- navigation et routes ;
-- composition des pages transverses ;
-- états globaux de présentation ;
-- overlays globaux.
+Contrat TypeScript léger qui décrit l'identité d'un module, son libellé, sa catégorie, son icône, son ordre, son état de cycle de vie et les services Core requis.
 
-Le Shell ne contient pas les règles métier des domaines, les requêtes SQL, la gestion directe des fichiers ou les intégrations propres à un fournisseur.
+### Modules — modules/<id>/
 
-### Design System — `packages/design-system/`
+Chaque dossier est un domaine indépendant. En Phase 1, il contient un README et un manifeste déclaratif. Les interfaces métier, modèles et adaptateurs seront ajoutés par domaine dans les phases suivantes.
 
-Responsable des primitives visuelles cohérentes : boutons, champs, menus, dialogues, tokens, typographie et conventions d'accessibilité.
+Un module ne doit pas importer les détails internes d'un autre module, accéder directement à sa base ou échanger directement avec lui. Les interactions futures passeront par les contrats et services du Core.
 
-Il ne dépend pas des modules métier et ne contient pas de règles métier.
+### Core Client — packages/core-client/
 
-### Module SDK — `packages/module-sdk/`
+Emplacement réservé au client TypeScript typé qui permettra au frontend et aux modules de communiquer avec le Core. Aucun client réel n'est implémenté pour l'instant.
 
-Cible : définir les contrats communs aux modules :
-- identité et métadonnées ;
-- déclaration des routes et entrées de navigation ;
-- capacités et services Core requis ;
-- points d'intégration UI ;
-- états de disponibilité et erreurs.
+### Core Server — apps/core-server/
 
-La découverte prévue est une découverte au build/démarrage à partir de modules présents dans le projet. Ne pas construire un système de plugins arbitraires chargés dynamiquement à l'exécution pour la première version.
+Emplacement réservé au service local indépendant écrit en Rust. La cible comprend notamment le cycle de vie des ressources, l'accès contrôlé au système de fichiers, les bases SQLite isolées par module, les migrations, les sauvegardes, la journalisation, les diagnostics, l'API locale et les événements. Aucun serveur Core n'est implémenté.
 
-### Modules — `modules/<id>/`
+### Desktop — apps/desktop/
 
-Chaque module possède son domaine fonctionnel, son interface, ses modèles et ses adaptateurs propres. Il déclare explicitement les services Core dont il a besoin.
+Hôte natif Tauri 2 : configuration de fenêtre et lancement du frontend web. Le tray Windows, le démarrage du Core, le mode arrière-plan, les opérations système et les bundles installables ne sont pas encore livrés.
 
-Un module :
-- ne doit pas importer les détails internes d'un autre module ;
-- ne doit pas accéder directement aux fichiers ou à la base d'un autre module ;
-- échange avec les autres domaines par contrats/services Core et événements ;
-- doit pouvoir être signalé comme défectueux ou désactivé sans bloquer l'application.
+## 4. Découverte des modules
 
-### Core Client — `packages/core-client/`
+La découverte de Phase 1 est volontairement simple et effectuée au build :
 
-Cible : client TypeScript typé utilisé par le frontend et les modules pour communiquer avec le Core. Il ne contient pas le Core lui-même ni les règles métier faisant autorité.
+1. Chaque domaine expose modules/<id>/manifest.ts.
+2. Les manifests respectent le type ModuleManifest du Module SDK.
+3. src/shell/registry/moduleRegistry.ts utilise import.meta.glob avec chargement eager.
+4. Le registre détecte les identifiants dupliqués puis trie les modules par groupe et ordre.
+5. La Sidebar et Settings consomment ce registre ; aucune liste métier parallèle n'est maintenue.
 
-### Core Server — `apps/core-server/`
+Ce mécanisme n'est pas un système de plugins chargés dynamiquement à l'exécution. Il suppose que les modules sont présents dans le code au moment du build.
 
-Cible : service local indépendant écrit en Rust. Responsabilités prévues :
-- cycle de vie des ressources et services partagés ;
-- accès centralisé et contrôlé au système de fichiers ;
-- gestion des bases SQLite dédiées aux modules ;
-- migrations et sauvegardes des bases ;
-- journalisation et diagnostics ;
-- API locale et événements ;
-- contrôle des origines et des capacités autorisées.
+Un manifeste invalide provoque une erreur de type/build plutôt qu'une activation silencieuse. L'isolation des modules runtime sera définie lorsque les modules auront une implémentation réelle.
 
-Le Core doit écouter uniquement sur localhost. Les contrats réseau, mécanismes de sécurité et permissions devront être spécifiés avant implémentation.
+## 5. Préférences du Shell
 
-### Desktop — `apps/desktop/`
+src/shell/hooks/useShellPreferences.ts persiste uniquement :
+- thème clair/sombre ;
+- densité confortable/compacte ;
+- visibilité de la Sidebar ;
+- visibilité de l'Inspector.
 
-Responsable de l'intégration native via Tauri :
-- lancement et arrêt du Core ;
-- intégration système autorisée ;
-- cycle de vie de la fenêtre ;
-- zone de notification Windows et fonctionnement en arrière-plan, lorsqu'ils seront implémentés ;
-- opérations système qui ne doivent pas être confiées au navigateur.
-
-Le frontend doit rester utilisable en mode dégradé si le Core est indisponible.
+La clé de stockage est versionnée. La lecture et l'écriture sont protégées pour que le Shell reste utilisable lorsque le stockage navigateur est indisponible. Aucune donnée personnelle ou métier n'y est enregistrée.
 
 ## 6. Architecture cible
 
-La direction retenue est un monolithe modulaire, avec séparation inspirée de DDD et de l'architecture hexagonale :
+La direction retenue est un **monolithe modulaire**, avec séparation inspirée de DDD et de l'architecture hexagonale :
 
 - **Domain** : règles et modèles métier indépendants de l'UI et des fournisseurs.
 - **Application** : cas d'usage et orchestration.
@@ -148,26 +111,24 @@ La direction retenue est un monolithe modulaire, avec séparation inspirée de D
 - **Adapters** : SQLite, système de fichiers, API externes, OS et autres intégrations.
 - **Presentation** : interfaces React propres aux modules.
 
-Les règles métier réutilisables et les capacités transverses appartiennent au Core. Les spécificités d'un domaine restent dans son module. Le Core ne doit pas devenir un fourre-tout contenant les règles particulières de chaque module.
+Les règles métier réutilisables et capacités transverses appartiennent au Core. Les spécificités d'un domaine restent dans son module. Le Core ne doit pas devenir un fourre-tout.
 
-Cette organisation est une direction à adapter au besoin réel de chaque domaine, pas une obligation de créer artificiellement toutes les couches dans chaque dossier dès la Phase 1.
+Cette organisation est une direction à adapter au besoin réel ; elle ne justifie pas de créer artificiellement toutes les couches avant l'implémentation du domaine.
 
-## 7. Données et stockage — décisions de conception
+## 7. Stockage et confidentialité — décisions cible
 
 - Application locale par défaut.
-- Racine commune de données par défaut, avec possibilité de définir des emplacements externes par module.
-- Modifier un emplacement ne déplace pas automatiquement les données existantes.
-- Si un emplacement devient inaccessible, garder le module visible et proposer une correction.
+- Racine commune de données par défaut, avec emplacements externes possibles par module.
+- Changer un emplacement ne déplace pas automatiquement les données existantes.
 - Une base SQLite indépendante par module est prévue.
-- Le Core gère l'ouverture sécurisée, les migrations et les sauvegardes pré-migration.
-- Le module définit son schéma, ses migrations et ses repositories.
-- Les fichiers sont gérés via les services centralisés du Core ; la suppression doit passer par la Corbeille Windows via Desktop lorsque nécessaire.
+- Le Core gérera l'ouverture sécurisée, les migrations et les sauvegardes pré-migration.
+- Le module définira son schéma, ses migrations et ses repositories.
+- Les fichiers passeront par les services centralisés du Core ; la suppression système passera par Desktop vers la Corbeille Windows.
 - Les préférences UI non sensibles peuvent être stockées localement côté frontend.
-- Aucune donnée personnelle, bancaire, administrative, aucun secret ou document réel ne doit être committé.
 
-Ces points sont des décisions de conception ; ils ne constituent pas une implémentation existante.
+Aucune donnée personnelle, bancaire, administrative, aucun secret, identifiant, document réel ou base utilisateur ne doit être committé.
 
-## 8. Communication inter-couches
+## 8. Communication et dépendances
 
 Direction retenue :
 - appels directs aux services Core pour les requêtes ;
@@ -181,54 +142,41 @@ Interdit :
 - dépendance d'un module à l'implémentation concrète d'un autre module ;
 - logique métier dans les composants Shell.
 
-## 9. Isolation et résilience
+## 9. Résilience
 
-- Un module en erreur doit être isolé et désactivé si nécessaire.
-- L'erreur doit être visible dans Maintenance, avec diagnostic exploitable.
-- Les autres modules et le Shell doivent continuer à fonctionner.
-- Core indisponible : Shell utilisable en mode dégradé, état explicite et reconnexion automatique lorsque cette capacité sera implémentée.
-- Les erreurs ne doivent jamais être masquées par un état de succès simulé.
+- Le Shell doit rester navigable sans Core.
+- L'état Core absent doit être explicite.
+- Un module défectueux devra pouvoir être désactivé sans bloquer le Shell ou les autres modules.
+- Les erreurs futures devront être consignées et rendues exploitables dans Maintenance.
+- Aucun état de succès ne doit être simulé.
 
-## 10. Règles de dépendances
+La gestion des erreurs runtime des modules n'est pas implémentée à cette phase, puisque les modules ne fournissent encore que des manifestes.
 
-Sens de dépendance cible :
+## 10. Qualité
 
-```text
-Applications (Shell / Desktop)
-          │
-          ▼
-     Contracts / SDK
-          │
-          ▼
-    Core Application
-          │
-          ▼
-      Core Domain
-          ▲
-          │
-       Adapters
+Le workflow GitHub Actions .github/workflows/quality.yml lance :
+- installation pnpm ;
+- TypeScript typecheck ;
+- build Vite ;
+- vérification de compilation de l'hôte Rust sur Windows.
 
-Modules ──► SDK + Core Client
-Modules -X-> internals d'autres modules
-Shell  -X-> règles métier
-Frontend -X-> accès direct DB / fichiers
-```
-
-Les dépendances doivent pointer vers des contrats stables, jamais vers des détails d'implémentation. Éviter les cycles.
+Un lockfile pnpm reste à générer dans un environnement avec pnpm. La compilation et le lancement Desktop doivent être confirmés par les résultats du workflow ; ils ne sont pas validés par la simple présence des fichiers.
 
 ## 11. Phasage
 
 ### Phase 1 — Shell Foundation
-- Shell navigable ;
-- zones et composants structurés ;
+- Shell découpé et navigable ;
+- zones documentées et responsive ;
 - pages transverses placeholder ;
-- architecture de dossiers et documentation ;
-- socle Desktop initial.
+- palette de commandes et préférences d'affichage fonctionnelles ;
+- registre build-time des modules ;
+- hôte Desktop Tauri initial ;
+- qualité automatisée et documentation IA.
 
 ### Phase 2 — Conception statique des modules
-- définir les parcours et interfaces de chaque module ;
-- préciser les états vides, erreurs, chargements et actions ;
-- vérifier la cohérence du Shell et du Design System.
+- définir parcours et interfaces de chaque module ;
+- préciser les états vides, chargements, erreurs et actions ;
+- stabiliser les primitives du Design System.
 
 ### Phase 3 — Core et contrats
 - figer les contrats ;
@@ -237,28 +185,6 @@ Les dépendances doivent pointer vers des contrats stables, jamais vers des dét
 - intégrer le cycle de vie Desktop/Core.
 
 ### Phase 4 — Implémentation des modules
-- développer les cas d'usage et adaptateurs par domaine ;
-- ajouter tests, diagnostics et sauvegardes ;
+- développer cas d'usage et adaptateurs par domaine ;
+- ajouter diagnostics, sauvegardes et tests ;
 - connecter progressivement les interfaces.
-
-Le phasage peut être ajusté par décision explicite, mais éviter de commencer plusieurs systèmes métier avant d'avoir défini les contrats dont ils dépendent.
-
-## 12. Qualité et validation
-
-Pour chaque changement :
-- inspecter les fichiers et dépendances impactés ;
-- exécuter les vérifications adaptées ;
-- tester les comportements modifiés ;
-- documenter les limites et les migrations éventuelles ;
-- vérifier le diff et les fichiers sensibles avant commit.
-
-Ne pas affirmer qu'une compilation, un test, une intégration ou un lancement a réussi si la commande n'a pas été exécutée et son résultat observé.
-
-## 13. Documentation associée
-
-- `CLAUDE.md` : règles de travail des agents IA.
-- `Shell.md` : zones UI et règles de placement.
-- `architecture.md` : responsabilités, dépendances et architecture cible.
-- `docs/architecture/PHASE-1.md` : périmètre de la Phase 1.
-
-Toute décision durable qui modifie les frontières ou les responsabilités doit être reflétée dans cette documentation.
