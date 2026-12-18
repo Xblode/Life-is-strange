@@ -68,8 +68,18 @@ export default function App() {
     { id: "profile", label: "Ouvrir le profil", description: "Informations personnelles", group: "Navigation", icon: UserRound, run: () => navigate("profil") },
     { id: "settings", label: "Ouvrir Settings", description: "Préférences de l'application", group: "Navigation", icon: Settings, run: () => navigate("settings") },
     { id: "maintenance", label: "Ouvrir Maintenance", description: "État technique et diagnostic", group: "Navigation", icon: Activity, run: () => navigate("maintenance") },
-    { id: "toggle-sidebar", label: "Afficher ou masquer la Sidebar", description: "Modifier la disposition", group: "Actions", icon: Folder, run: () => preferences.updatePreferences({ sidebarVisible: !preferences.sidebarVisible }) },
-    { id: "toggle-inspector", label: "Afficher ou masquer l'Inspector", description: "Modifier la disposition", group: "Actions", icon: Search, run: () => preferences.updatePreferences({ inspectorVisible: !preferences.inspectorVisible }) },
+    { id: "toggle-sidebar", label: "Afficher ou masquer la Sidebar", description: "Modifier la disposition", group: "Actions", icon: Folder, run: () => {
+      const sidebarVisible = !preferences.sidebarVisible;
+      preferences.updatePreferences(isSmallScreen() && sidebarVisible
+        ? { sidebarVisible: true, inspectorVisible: false }
+        : { sidebarVisible });
+    } },
+    { id: "toggle-inspector", label: "Afficher ou masquer l'Inspector", description: "Modifier la disposition", group: "Actions", icon: Search, run: () => {
+      const inspectorVisible = !preferences.inspectorVisible;
+      preferences.updatePreferences(isSmallScreen() && inspectorVisible
+        ? { inspectorVisible: true, sidebarVisible: false }
+        : { inspectorVisible });
+    } },
     ...MODULES.map((module) => ({
       id: module.id,
       label: "Ouvrir " + module.name,
