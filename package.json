@@ -1,1 +1,26 @@
-{"name":"life-is-strange","private":true,"version":"0.1.0","type":"module","packageManager":"pnpm@10.28.0","scripts":{"dev":"vite --host 127.0.0.1","build":"tsc --noEmit -p tsconfig.app.json && vite build","typecheck":"tsc --noEmit -p tsconfig.app.json"},"dependencies":{"@vitejs/plugin-react":"latest","lucide-react":"^0.468.0","react":"^19.2.0","react-dom":"^19.2.0"},"devDependencies":{"@types/react":"^19.2.0","@types/react-dom":"^19.2.0","typescript":"^5.9.0","vite":"^7.2.0"}}
+{
+  "name": "life-is-strange",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit -p tsconfig.app.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "desktop": "tauri dev --config apps/desktop/src-tauri/tauri.conf.json"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0",
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}
