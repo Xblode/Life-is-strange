@@ -132,6 +132,26 @@ kbd {
   white-space: nowrap;
 }
 .mobile-menu-trigger { display: inline-flex; }
+.window-controls {
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  margin-left: 2px;
+  border-left: 1px solid var(--line);
+}
+.window-control {
+  width: 43px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  color: var(--text-muted);
+  background: transparent;
+}
+.window-control:hover { color: var(--text); background: var(--panel-hover); }
+.window-control-close:hover { color: #fff; background: #d34b4b; }
+.window-control svg { width: 14px; height: 14px; }
 .shell-layout { display: flex; flex: 1; min-height: 0; position: relative; }
 .rail {
   width: 54px;

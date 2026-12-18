@@ -75,7 +75,7 @@ Emplacement réservé au service local indépendant écrit en Rust. La cible com
 
 ### Desktop — apps/desktop/
 
-Hôte natif Tauri 2 : configuration de fenêtre et lancement du frontend web. Le tray Windows, le démarrage du Core, le mode arrière-plan, les opérations système et les bundles installables ne sont pas encore livrés.
+Hôte natif Tauri 2 : configuration de fenêtre, titrebar sans bordure avec commandes natives minimales et lancement du frontend web. Les permissions de fenêtre sont définies explicitement dans apps/desktop/src-tauri/capabilities/default.json. Le tray Windows, le démarrage du Core, le mode arrière-plan, les opérations système et les bundles installables ne sont pas encore livrés.
 
 ## 4. Découverte des modules
 

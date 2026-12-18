@@ -165,6 +165,7 @@ export default function App() {
         onToggleInspector={toggleInspector}
         onToggleSidebar={toggleSidebar}
         onNotifications={() => notify("Le centre de notifications sera connecté à un service dédié dans une phase ultérieure.")}
+        onWindowError={notify}
       />
       <div className="shell-layout">
         <Rail

@@ -23,7 +23,9 @@ La Topbar et la Status bar traversent la largeur de l'application. Dans le corps
 
 ### 1. Topbar — Topbar dans src/shell/components/ShellChrome.tsx
 
-Réservée à l'identité de l'application, au contexte de page, à la recherche globale, aux notifications globales et aux contrôles des panneaux persistants. Ne pas y placer d'actions métier propres à un document, une facture ou une tâche.
+Réservée à l'identité de l'application, au contexte de page, à la recherche globale, aux notifications globales et aux contrôles des panneaux persistants. Dans l'hôte Tauri, elle contient également les contrôles de fenêtre (minimiser, agrandir/restaurer, fermer) et une zone de déplacement native. Ne pas y placer d'actions métier propres à un document, une facture ou une tâche.
+
+Les contrôles système sont dans src/shell/components/WindowControls.tsx, n'apparaissent que dans Tauri et utilisent les permissions explicitement accordées à la fenêtre principale dans apps/desktop/src-tauri/capabilities/default.json.
 
 ### 2. Rail — Rail dans src/shell/components/ShellChrome.tsx
 

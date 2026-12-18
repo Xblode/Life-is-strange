@@ -24,6 +24,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { ModuleManifest } from "../../../packages/module-sdk/src/index";
 import { MODULE_GROUPS } from "../registry/moduleRegistry";
+import { WindowControls } from "./WindowControls";
 
 const MODULE_ICONS: Record<string, LucideIcon> = {
   landmark: Landmark,
@@ -43,6 +44,7 @@ interface TopbarProps {
   onToggleInspector: () => void;
   onToggleSidebar: () => void;
   onNotifications: () => void;
+  onWindowError: (message: string) => void;
 }
 
 export function Topbar({
@@ -51,6 +53,7 @@ export function Topbar({
   onToggleInspector,
   onToggleSidebar,
   onNotifications,
+  onWindowError,
 }: TopbarProps) {
   return (
     <header className="topbar">
@@ -58,7 +61,7 @@ export function Topbar({
       <strong className="brand-name">Life is Strange</strong>
       <span className="environment-tag">LOCAL</span>
       <span className="topbar-context">{title}</span>
-      <div className="topbar-spacer" />
+      <div className="topbar-spacer" data-tauri-drag-region />
       <button className="icon-button search-trigger" type="button" onClick={onOpenPalette} aria-label="Ouvrir la recherche globale" title="Recherche globale (Ctrl K)">
         <Search size={17} />
         <span>Rechercher</span>
@@ -73,6 +76,7 @@ export function Topbar({
       <button className="icon-button mobile-menu-trigger" type="button" onClick={onToggleSidebar} aria-label="Afficher ou masquer la navigation" title="Navigation">
         <Menu size={17} />
       </button>
+      <WindowControls onError={onWindowError} />
     </header>
   );
 }

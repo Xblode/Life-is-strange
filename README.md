@@ -28,7 +28,7 @@ L'intégration Desktop initiale est lancée avec :
 pnpm desktop
 ~~~
 
-Le shell Tauri est un hôte de développement initial. La distribution installable, le tray Windows et le cycle de vie du Core ne sont pas encore livrés.
+Le shell Tauri est un hôte de développement initial avec commandes natives de fenêtre. La distribution installable, le tray Windows et le cycle de vie du Core ne sont pas encore livrés.
 
 ## Structure
 
