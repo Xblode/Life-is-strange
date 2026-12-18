@@ -130,7 +130,7 @@ export function Sidebar({ page, modules, onNavigate, onClose }: SidebarProps) {
     <nav className="sidebar" aria-label="Navigation des modules">
       <div className="workspace-switcher">
         <span className="sidebar-eyebrow">ESPACE DE TRAVAIL</span>
-        <button type="button" className="workspace-button" aria-label="Espace de travail actuel">
+        <div className="workspace-button">
           <span className="workspace-avatar">L</span>
           <span><strong>Mon espace</strong><small>Personnel & professionnel</small></span>
           <ChevronDown size={15} />
