@@ -134,7 +134,7 @@ export function Sidebar({ page, modules, onNavigate, onClose }: SidebarProps) {
           <span className="workspace-avatar">L</span>
           <span><strong>Mon espace</strong><small>Personnel & professionnel</small></span>
           <ChevronDown size={15} />
-        </button>
+        </div>
       </div>
 
       <div className="sidebar-primary">
