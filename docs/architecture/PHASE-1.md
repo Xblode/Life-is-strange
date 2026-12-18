@@ -41,4 +41,16 @@ Livrer une fondation navigable, modulaire et documentée, avant de concevoir les
 
 ## État de livraison
 
-L'implémentation frontend, le registre de modules, les préférences et la documentation sont présents sur main. Les critères de compilation doivent être confirmés par le workflow GitHub Actions. Ne pas marquer la validation comme réussie avant d'avoir observé les résultats de ce workflow.
+**Phase 1 terminée — 19 décembre 2026.**
+
+Les livrables définis dans ce document sont présents sur `main`. Validation automatisée du commit `c501add1bbe0c10df40703d802f56b7c3ab0a9ee` :
+
+- GitHub Actions Quality, run #34 : succès.
+- Installation des dépendances frontend : succès.
+- TypeScript typecheck : succès.
+- Build Vite : succès.
+- `cargo check` de l'hôte Tauri sur Windows : succès.
+
+Le Shell web et l'hôte natif passent donc leurs contrôles de compilation. Le lancement interactif sur un poste Windows et la création d'un installateur n'ont pas été vérifiés dans cette livraison. Le dépôt ne contient pas encore de `pnpm-lock.yaml` ; l'installation CI utilise donc `pnpm install --no-frozen-lockfile`. Ces points ne sont pas des fonctionnalités métier manquantes, mais restent des vérifications / améliorations de distribution à réaliser avant une alpha destinée à être installée.
+
+La Phase 1 ne comprend volontairement ni Core Rust, ni stockage SQLite, ni tray Windows, ni grille de widgets interactive, ni fonctionnalités métier. Ces éléments appartiennent aux phases suivantes.
