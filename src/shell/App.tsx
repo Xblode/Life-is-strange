@@ -1,4 +1,195 @@
-import{useState}from"react";import{Activity,BookOpen,BriefcaseBusiness,ChevronDown,Command,FileText,Folder,Grid2X2,HelpCircle,Landmark,LayoutDashboard,ListTodo,Menu,PanelRight,Plus,Search,Settings,ShieldCheck,SlidersHorizontal,Bell,UserRound,Workflow,X}from"lucide-react";
-const mods=[["banque","Banque",Landmark,"Personnel & commun"],["documents","Documents & PDF",FileText,"Personnel & commun"],["fichiers","Gestion de fichiers",Folder,"Personnel & commun"],["notes","Notes",BookOpen,"Personnel"],["taches","Tâches",ListTodo,"Personnel"],["automatisations","Automatisations",Workflow,"Outils"],["administration","Gestion administrative",ShieldCheck,"Outils"],["projets","Gestion de projets",BriefcaseBusiness,"Professionnel"],["crm","CRM & Auto-entreprise",UserRound,"Professionnel"]] as const;
-export default function App(){const[page,P]=useState("dashboard"),[inspector,I]=useState(true),[nav,N]=useState(true),[filter,F]=useState("Tous"),[toast,T]=useState("");const current=mods.find(m=>m[0]===page);const title=current?.[1]??({dashboard:"Dashboard",settings:"Settings",maintenance:"Maintenance",profil:"Profil"}as Record<string,string>)[page]??page;const go=(id:string)=>P(id);const msg=(s:string)=>{T(s);setTimeout(()=>T(""),2000)};
-return <div className="app"><header><b className="brand">LS</b><strong>Life is Strange</strong><small>LOCAL</small><span>{title}</span><aside/><button onClick={()=>msg("Recherche bientôt disponible")}><Search/></button><button onClick={()=>msg("Aucune notification")}><Bell/></button><button onClick={()=>I(!inspector)}><PanelRight/></button><button onClick={()=>N(!nav)}><Menu/></button></header><div className="layout"><aside className="rail"><button onClick={()=>go("dashboard")}><Grid2X2/></button><i/><button onClick={()=>go("settings")}><Settings/></button><button onClick={()=>msg("Aide bientôt disponible")}><HelpCircle/></button><b>B</b></aside>{nav&&<nav><div className="space"><small>ESPACE DE TRAVAIL</small><b>Mon espace <ChevronDown/></b></div><button onClick={()=>go("dashboard")}><LayoutDashboard/> Vue d'ensemble</button><button onClick={()=>msg("Ajout de modules ultérieurement")}><Plus/> Ajouter</button><div className="filter">MODULES <button onClick={()=>F(filter==="Tous"?"Personnel":"Tous")}><SlidersHorizontal/></button></div>{["Personnel & commun","Personnel","Professionnel","Outils"].map(g=><section key={g}><small>{g}</small>{mods.filter(m=>m[3]===g&&(filter==="Tous"||g===filter||g==="Personnel & commun")).map(m=>{const Icon=m[2];return <button className={page===m[0]?"active":""} key={m[0]} onClick={()=>go(m[0])}><Icon/>{m[1]}</button>})}</section>)}<footer>{[["profil","Profil",UserRound],["settings","Settings",Settings],["maintenance","Maintenance",Activity]].map(([id,label,Icon]:any)=><button key={id} onClick={()=>go(id)}><Icon/>{label}</button>)}</footer></nav>}<main><div className="crumb">Mon espace / <b>{title}</b><i/>● Enregistré</div>{page==="dashboard"?<><div className="heading"><div><small>VOTRE ESPACE PERSONNEL</small><h1>Bonjour Benjamin</h1><p>Votre espace de travail, à votre rythme.</p></div><button className="primary" onClick={()=>msg("Catalogue de widgets à venir")}><Plus/> Personnaliser</button></div><div className="empty"><LayoutDashboard/><h2>Votre Dashboard commence ici</h2><p>Les widgets de vos modules apparaîtront ici. Vous pourrez les ajouter, les redimensionner et les organiser librement.</p><div className="grid">{[1,2,3,4].map(x=><i key={x}/>)}</div></div></>:page==="settings"?<><div className="heading"><div><small>APPLICATION</small><h1>Settings</h1><p>Préférences et configuration de votre espace.</p></div></div><article><h3>Apparence</h3><label>Thème<select><option>Sombre</option><option>Clair</option></select></label><label>Densité<select><option>Confortable</option><option>Compacte</option></select></label></article><article><h3>Modules découverts</h3>{mods.map(m=><label key={m[0]}>{m[1]}<small>Présent · Statique</small></label>)}</article></>:page==="maintenance"?<><div className="heading"><div><small>SANTÉ DE L'APPLICATION</small><h1>Maintenance</h1><p>Diagnostic et outils techniques.</p></div><button onClick={()=>msg("Diagnostic statique : aucune anomalie détectée")}>Lancer un diagnostic</button></div><article><label>● Shell opérationnel <small>Frontend statique</small></label><label>○ Core Rust <small>À implémenter</small></label><label>○ Stockage <small>Non initialisé</small></label></article></>:page==="profil"?<><div className="heading"><div><small>ESPACE PERSONNEL</small><h1>Profil</h1><p>Informations personnelles et professionnelles centralisées.</p></div></div><article><p>Aucune donnée personnelle n'est stockée pendant cette phase.</p></article></>:<><div className="heading"><div><small>MODULE</small><h1>{title}</h1><p>Interface à concevoir en Phase 2.</p></div></div><div className="empty"><Workflow/><h2>{title}</h2><p>Le shell et la navigation sont prêts. Cette interface sera conçue en Phase 2.</p></div></>}</main>{inspector&&<aside className="inspector"><div>INSPECTEUR <button onClick={()=>I(false)}><X/></button></div><section><PanelRight/><b>Aucun élément sélectionné</b><p>Les informations contextuelles apparaîtront ici.</p></section></aside>}</div><div className="bottom"><Command/> Recherche globale <kbd>Ctrl K</kbd></div>{toast&&<output>{toast}</output>}</div>}
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  BookOpen,
+  BriefcaseBusiness,
+  FileText,
+  Folder,
+  Grid2X2,
+  Landmark,
+  ListTodo,
+  Search,
+  Settings,
+  ShieldCheck,
+  UserRound,
+  Workflow,
+} from "lucide-react";
+import { CommandPalette, type CommandItem } from "./components/CommandPalette";
+import { Inspector, Rail, Sidebar, StatusBar, Topbar } from "./components/ShellChrome";
+import { PageHeader } from "./components/PagePrimitives";
+import { useShellPreferences } from "./hooks/useShellPreferences";
+import { MODULES } from "./registry/moduleRegistry";
+import { DashboardPage } from "./pages/DashboardPage";
+import { MaintenancePage } from "./pages/MaintenancePage";
+import { ModulePlaceholderPage, ProfilePage } from "./pages/PlaceholderPages";
+import { SettingsPage } from "./pages/SettingsPage";
+
+const CORE_PAGES: Record<string, { title: string; description: string }> = {
+  dashboard: {
+    title: "Vue d'ensemble",
+    description: "Un point d'entrée personnalisable pour vos activités.",
+  },
+  settings: {
+    title: "Settings",
+    description: "Préférences d'affichage et configuration du Shell.",
+  },
+  maintenance: {
+    title: "Maintenance",
+    description: "État technique et diagnostic de l'application.",
+  },
+  profil: {
+    title: "Profil",
+    description: "Informations personnelles et professionnelles centralisées.",
+  },
+};
+
+export default function App() {
+  const [page, setPage] = useState("dashboard");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const preferences = useShellPreferences();
+
+  const activeModule = MODULES.find((module) => module.id === page);
+  const pageInfo = activeModule ?? CORE_PAGES[page] ?? {
+    title: "Page introuvable",
+    description: "Cette destination n'est pas enregistrée dans le Shell.",
+  };
+  const pageTitle = pageInfo.title;
+  const pageDescription = pageInfo.description;
+
+  const notify = (message: string) => setToast(message);
+
+  const navigate = (destination: string) => {
+    setPage(destination);
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      preferences.updatePreferences({ sidebarVisible: false });
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+      if (event.key === "Escape") setPaletteOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = window.setTimeout(() => setToast(""), 2800);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
+
+  const commandItems: CommandItem[] = [
+    { id: "dashboard", label: "Ouvrir la vue d'ensemble", description: "Accéder au Dashboard", group: "Navigation", icon: Grid2X2, run: () => navigate("dashboard") },
+    { id: "profile", label: "Ouvrir le profil", description: "Informations personnelles", group: "Navigation", icon: UserRound, run: () => navigate("profil") },
+    { id: "settings", label: "Ouvrir Settings", description: "Préférences de l'application", group: "Navigation", icon: Settings, run: () => navigate("settings") },
+    { id: "maintenance", label: "Ouvrir Maintenance", description: "État technique et diagnostic", group: "Navigation", icon: Activity, run: () => navigate("maintenance") },
+    { id: "toggle-sidebar", label: "Afficher ou masquer la Sidebar", description: "Modifier la disposition", group: "Actions", icon: Folder, run: () => preferences.updatePreferences({ sidebarVisible: !preferences.sidebarVisible }) },
+    { id: "toggle-inspector", label: "Afficher ou masquer l'Inspector", description: "Modifier la disposition", group: "Actions", icon: Search, run: () => preferences.updatePreferences({ inspectorVisible: !preferences.inspectorVisible }) },
+    ...MODULES.map((module) => ({
+      id: module.id,
+      label: "Ouvrir " + module.name,
+      description: module.description,
+      group: "Modules",
+      icon: module.id === "banque" ? Landmark
+        : module.id === "documents" ? FileText
+        : module.id === "notes" ? BookOpen
+        : module.id === "taches" ? ListTodo
+        : module.id === "projets" ? BriefcaseBusiness
+        : module.id === "crm" ? UserRound
+        : module.id === "administration" ? ShieldCheck
+        : module.id === "automatisations" ? Workflow
+        : Folder,
+      run: () => navigate(module.id),
+    })),
+  ];
+
+  const closeMobileSidebar = () => {
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      preferences.updatePreferences({ sidebarVisible: false });
+    }
+  };
+
+  const renderPage = () => {
+    if (page === "dashboard") return <DashboardPage />;
+    if (page === "settings") {
+      return (
+        <SettingsPage
+          modules={MODULES}
+          theme={preferences.theme}
+          density={preferences.density}
+          sidebarVisible={preferences.sidebarVisible}
+          inspectorVisible={preferences.inspectorVisible}
+          onThemeChange={(theme) => preferences.updatePreferences({ theme })}
+          onDensityChange={(density) => preferences.updatePreferences({ density })}
+          onSidebarChange={(sidebarVisible) => preferences.updatePreferences({ sidebarVisible })}
+          onInspectorChange={(inspectorVisible) => preferences.updatePreferences({ inspectorVisible })}
+        />
+      );
+    }
+    if (page === "maintenance") return <MaintenancePage onNotify={notify} />;
+    if (page === "profil") return <ProfilePage />;
+    if (activeModule) return <ModulePlaceholderPage module={activeModule} />;
+    return (
+      <>
+        <PageHeader eyebrow="NAVIGATION" title="Page introuvable" description="La destination demandée ne figure pas dans le registre du Shell." />
+        <p className="not-found-note">Utilisez la navigation latérale ou la palette de commandes pour ouvrir une page existante.</p>
+      </>
+    );
+  };
+
+  return (
+    <div className="app-shell">
+      <Topbar
+        title={pageTitle}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onToggleInspector={() => preferences.updatePreferences({ inspectorVisible: !preferences.inspectorVisible })}
+        onToggleSidebar={() => preferences.updatePreferences({ sidebarVisible: !preferences.sidebarVisible })}
+        onNotifications={() => notify("Le centre de notifications sera connecté à un service dédié dans une phase ultérieure.")}
+      />
+
+      <div className="shell-layout">
+        <Rail
+          page={page}
+          onNavigate={navigate}
+          onHelp={() => notify("Life is Strange — environnement local-first. Documentation : README.md.")}
+        />
+
+        {preferences.sidebarVisible ? (
+          <>
+            <button className="sidebar-backdrop" type="button" aria-label="Fermer la navigation" onClick={closeMobileSidebar} />
+            <Sidebar page={page} modules={MODULES} onNavigate={navigate} onClose={closeMobileSidebar} />
+          </>
+        ) : null}
+
+        <main className="main-panel">
+          <div className="main-scroll">
+            <div className="breadcrumb">
+              <span>Mon espace</span>
+              <span className="breadcrumb-separator">/</span>
+              <strong>{pageTitle}</strong>
+              <span className="breadcrumb-spacer" />
+              <span className="breadcrumb-state">Phase 1 · Shell</span>
+            </div>
+            {renderPage()}
+          </div>
+        </main>
+
+        {preferences.inspectorVisible ? (
+          <Inspector pageTitle={pageTitle} description={pageDescription} onClose={() => preferences.updatePreferences({ inspectorVisible: false })} />
+        ) : null}
+      </div>
+
+      <StatusBar />
+
+      {paletteOpen ? <CommandPalette items={commandItems} onClose={() => setPaletteOpen(false)} /> : null}
+      {toast ? <div className="toast-message" role="status" aria-live="polite">{toast}</div> : null}
+    </div>
+  );
+}
