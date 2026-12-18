@@ -30,6 +30,13 @@ export default function App() {
   const pageTitle = activeModule?.name ?? CORE_PAGES[page]?.title ?? "Page introuvable";
   const pageDescription = activeModule?.description ?? CORE_PAGES[page]?.description ?? "Cette destination n'est pas enregistrée dans le Shell.";
   const notify = (message: string) => setToast(message);
+  const isSmallScreen = () => window.matchMedia("(max-width: 760px)").matches;
+
+  useEffect(() => {
+    if (isSmallScreen() && preferences.sidebarVisible && preferences.inspectorVisible) {
+      preferences.updatePreferences({ inspectorVisible: false });
+    }
+  }, []);
 
   const navigate = (destination: string) => {
     setPage(destination);
@@ -82,9 +89,25 @@ export default function App() {
   ];
 
   const closeMobileSidebar = () => {
-    if (window.matchMedia("(max-width: 760px)").matches) {
-      preferences.updatePreferences({ sidebarVisible: false });
-    }
+    if (isSmallScreen()) preferences.updatePreferences({ sidebarVisible: false });
+  };
+
+  const toggleSidebar = () => {
+    const sidebarVisible = !preferences.sidebarVisible;
+    preferences.updatePreferences(
+      isSmallScreen() && sidebarVisible
+        ? { sidebarVisible: true, inspectorVisible: false }
+        : { sidebarVisible },
+    );
+  };
+
+  const toggleInspector = () => {
+    const inspectorVisible = !preferences.inspectorVisible;
+    preferences.updatePreferences(
+      isSmallScreen() && inspectorVisible
+        ? { inspectorVisible: true, sidebarVisible: false }
+        : { inspectorVisible },
+    );
   };
 
   const renderPage = () => {
@@ -99,8 +122,16 @@ export default function App() {
           inspectorVisible={preferences.inspectorVisible}
           onThemeChange={(theme) => preferences.updatePreferences({ theme })}
           onDensityChange={(density) => preferences.updatePreferences({ density })}
-          onSidebarChange={(sidebarVisible) => preferences.updatePreferences({ sidebarVisible })}
-          onInspectorChange={(inspectorVisible) => preferences.updatePreferences({ inspectorVisible })}
+          onSidebarChange={(sidebarVisible) => preferences.updatePreferences(
+            isSmallScreen() && sidebarVisible
+              ? { sidebarVisible: true, inspectorVisible: false }
+              : { sidebarVisible },
+          )}
+          onInspectorChange={(inspectorVisible) => preferences.updatePreferences(
+            isSmallScreen() && inspectorVisible
+              ? { inspectorVisible: true, sidebarVisible: false }
+              : { inspectorVisible },
+          )}
         />
       );
     }
@@ -121,8 +152,8 @@ export default function App() {
       <Topbar
         title={pageTitle}
         onOpenPalette={() => setPaletteOpen(true)}
-        onToggleInspector={() => preferences.updatePreferences({ inspectorVisible: !preferences.inspectorVisible })}
-        onToggleSidebar={() => preferences.updatePreferences({ sidebarVisible: !preferences.sidebarVisible })}
+        onToggleInspector={toggleInspector}
+        onToggleSidebar={toggleSidebar}
         onNotifications={() => notify("Le centre de notifications sera connecté à un service dédié dans une phase ultérieure.")}
       />
       <div className="shell-layout">
@@ -137,7 +168,7 @@ export default function App() {
             <Sidebar page={page} modules={MODULES} onNavigate={navigate} onClose={closeMobileSidebar} />
           </>
         ) : null}
-        <main className="main-panel" id="main-content">
+        <main className="main-panel" id="main-content" tabIndex={-1}>
           <div className="main-scroll">
             <div className="breadcrumb">
               <span>Mon espace</span>
