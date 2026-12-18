@@ -1,224 +1,106 @@
 # Shell — Guide des zones et du placement UI
 
-Ce document décrit l'organisation visuelle du Shell Life is Strange et indique aux IA où placer chaque élément. Il sert de référence avant toute modification de l'interface.
+Référence obligatoire pour toute IA qui modifie l'interface Life is Strange. Le Shell est la structure persistante de l'application ; le contenu métier appartient aux pages des modules.
 
-## 1. Structure générale
+## Structure visuelle
 
-Le Shell est composé de quatre zones persistantes et d'une zone de contenu :
-
-1. **Topbar** — barre horizontale supérieure, contexte global et actions globales.
-2. **Rail** — barre verticale d'icônes, accès rapide aux espaces transverses.
-3. **Sidebar** — navigation secondaire, espaces et liste des modules.
-4. **Main / Content** — contenu de la page active.
-5. **Inspector** — panneau contextuel latéral droit, facultatif et repliable.
-6. **Status bar** — bandeau inférieur réservé aux états globaux et raccourcis.
-
-Schéma conceptuel :
-
-```text
+~~~text
 ┌─────────────────────────────────────────────────────────────────────┐
-│ TOPBAR : identité · contexte · recherche · notifications · actions  │
+│ TOPBAR : identité · contexte · recherche globale · actions          │
 ├──────┬──────────────────┬────────────────────────────┬───────────────┤
-│      │                  │                            │               │
 │ RAIL │ SIDEBAR          │ MAIN / CONTENT             │ INSPECTOR     │
-│      │                  │                            │               │
-│      │ espaces          │ page active                │ contexte      │
-│      │ navigation       │ contenu du module           │ propriétés    │
-│      │ modules          │                              │ détails       │
-│      │                  │                            │               │
+│      │ espaces          │ fil d'Ariane               │ contexte      │
+│      │ pages            │ en-tête de page            │ sélection     │
+│      │ modules          │ contenu de la page         │ propriétés    │
 ├──────┴──────────────────┴────────────────────────────┴───────────────┤
-│ STATUS BAR : état global · raccourcis · informations système         │
+│ STATUS BAR : état du Core · raccourcis · informations de session    │
 └─────────────────────────────────────────────────────────────────────┘
-```
+~~~
 
-Le schéma représente les responsabilités, pas des dimensions fixes. Le layout doit rester responsive.
+La Topbar et la Status bar traversent la largeur de l'application. Dans le corps, le Rail, la Sidebar, Main et Inspector sont des zones indépendantes. Sur petit écran, Sidebar et Inspector deviennent des panneaux superposés/repliables.
 
-## 2. Topbar — zone globale supérieure
+## Responsabilités des zones
 
-**Rôle :** fournir l'identité de l'application, le contexte courant et les actions transverses.
+### 1. Topbar — Topbar dans src/shell/components/ShellChrome.tsx
 
-Éléments qui ont leur place ici :
-- identité/nom de l'application ;
-- indicateur d'environnement (ex. local) ;
-- titre ou contexte de la page active, si utile ;
-- recherche globale ;
-- notifications globales ;
-- accès à l'Inspector ;
-- contrôle d'affichage de la navigation ou actions globales de fenêtre.
+Réservée à l'identité de l'application, au contexte de page, à la recherche globale, aux notifications globales et aux contrôles des panneaux persistants. Ne pas y placer d'actions métier propres à un document, une facture ou une tâche.
 
-À ne pas placer ici :
-- actions propres à un document, une facture ou une tâche ;
-- filtres détaillés d'une page ;
-- formulaires métier ;
-- commandes qui ne concernent que le contenu courant.
+### 2. Rail — Rail dans src/shell/components/ShellChrome.tsx
 
-Les actions contextuelles d'une page restent dans l'en-tête de cette page, dans Main.
+Navigation primaire compacte : vue d'ensemble, Settings, Maintenance et aide. Destinations stables, icônes avec libellés accessibles et état actif. Ne pas le transformer en seconde Sidebar.
 
-## 3. Rail — navigation primaire compacte
+### 3. Sidebar — Sidebar dans src/shell/components/ShellChrome.tsx
 
-**Rôle :** fournir des raccourcis de premier niveau, indépendants du contenu courant.
+Navigation secondaire et catalogue des modules découverts. Elle contient le contexte d'espace de travail, la vue d'ensemble, le filtre des modules, les groupes fonctionnels et les liens Profil/Settings/Maintenance.
 
-Destinations possibles :
-- Dashboard / vue d'ensemble ;
-- espaces ou contextes de travail ;
-- Settings ;
-- aide ou support.
+Les groupes sont définis dans src/shell/registry/moduleRegistry.ts. Les modules viennent des manifestes modules/*/manifest.ts. Ne pas recopier une liste parallèle dans un composant.
 
-Le Rail ne doit pas devenir une deuxième Sidebar. Limiter le nombre d'icônes et conserver des destinations stables. Les entrées doivent avoir un libellé accessible (tooltip/label) et un état actif visible.
+Ne pas placer de formulaires, tableaux métier, widgets ou outils de page dans cette zone.
 
-## 4. Sidebar — navigation secondaire
+### 4. Main / Content — src/shell/App.tsx et src/shell/pages/
 
-**Rôle :** permettre de parcourir les pages et les modules.
+Seule zone dont le contenu varie selon la destination. Elle accueille le fil d'Ariane, le titre/description de page, les actions de page et le contenu.
 
-Contenu attendu :
-- sélecteur d'espace de travail ;
-- accès à la vue d'ensemble ;
-- accès à l'ajout/découverte de modules (lorsque cette fonction existera) ;
-- modules regroupés par catégories fonctionnelles ;
-- raccourcis secondaires vers Profil, Settings et Maintenance.
+- Pages transverses : src/shell/pages/.
+- Pages propres à un domaine : dans modules/<id>/, à mesure que le module est conçu.
+- En-tête et états vides partagés : src/shell/components/PagePrimitives.tsx.
 
-Règles :
-- les entrées de navigation sont des liens/actions de navigation, pas des boutons métier ;
-- l'ordre et les catégories doivent provenir d'une définition de navigation/registre partagé, pas être dupliqués dans plusieurs composants ;
-- un module désactivé ou en erreur reste identifiable, avec un état explicite et sans bloquer les autres modules ;
-- ne pas placer les formulaires, widgets, tableaux métier ou outils de page dans la Sidebar ;
-- sur petit écran, la Sidebar devient un panneau repliable/drawer ; elle ne doit pas simplement disparaître sans alternative de navigation.
+Le Dashboard est une page Main, pas une zone supplémentaire. Sa future grille doit respecter les décisions produit : grille alignée, unité 1×1 et demi-cellules, tailles par incréments, colonnes adaptatives, réorganisation automatique et sauvegarde des positions/dimensions. La grille n'est pas encore implémentée.
 
-Catégories actuelles du shell :
-- Personnel & commun ;
-- Personnel ;
-- Professionnel ;
-- Outils.
+### 5. Inspector — Inspector dans src/shell/components/ShellChrome.tsx
 
-Les catégories sont des regroupements de navigation, pas des frontières d'architecture ou de permissions.
+Panneau droit facultatif, contextuel à la page ou à l'élément sélectionné. Ne pas l'utiliser pour les réglages globaux ni pour dupliquer une page entière. Quand aucun élément n'est sélectionné, afficher un état vide discret.
 
-## 5. Main / Content — zone de page
+### 6. Status bar — StatusBar dans src/shell/components/ShellChrome.tsx
 
-**Rôle :** afficher la page sélectionnée. C'est la seule zone qui porte le contenu principal variable.
+Informations globales compactes : état de connexion du Core et raccourcis. Le Core étant absent à cette phase, l'état doit rester « non connecté / non implémenté » et ne jamais indiquer un faux succès.
 
-Structure recommandée d'une page :
-1. fil d'Ariane ou contexte de navigation ;
-2. en-tête de page : titre, description, actions principales ;
-3. barre d'outils/filtres propres à la page, si nécessaire ;
-4. contenu principal ;
-5. états vides, chargement, erreur ou contenu.
+## Éléments transverses superposés
 
-Exemples :
-- Dashboard : grille de widgets et catalogue de widgets ;
-- Banque : comptes, mouvements et filtres ;
-- Documents : bibliothèque, aperçu et actions documentaires ;
-- Notes : liste et éditeur ;
-- Tâches : vues et listes ;
-- CRM : clients, opportunités et factures ;
-- Settings : préférences et configuration ;
-- Maintenance : diagnostic, journaux, stockage et sauvegardes ;
-- Profil : informations centralisées.
+- Palette de commandes : src/shell/components/CommandPalette.tsx.
+- Toasts/messages temporaires : montés par src/shell/App.tsx.
+- Préférences d'affichage : src/shell/hooks/useShellPreferences.ts.
+- Catalogue de manifestes : src/shell/registry/moduleRegistry.ts.
 
-Règles de placement :
-- le contenu métier appartient à la page de son module, jamais dans la Topbar, le Rail ou la Sidebar ;
-- les composants spécifiques à un module restent dans ce module ;
-- les composants réellement réutilisables peuvent être extraits dans le Design System ou le Shell selon leur responsabilité ;
-- une action principale de page se place dans le PageHeader ; les actions d'un élément sélectionné peuvent aussi être exposées dans l'Inspector ;
-- ne pas surcharger une page placeholder avec des données fictives présentées comme réelles.
+Ces éléments sont montés au niveau du Shell et ne doivent pas être rangés dans une page métier.
 
-### Dashboard
+## Règles de placement
 
-Le Dashboard est une page de Main, pas une zone globale supplémentaire.
-
-Direction retenue :
-- widgets ajoutés explicitement depuis un catalogue ;
-- grille alignée avec unité de base 1×1 et granularité de demi-cellule ;
-- dimensions redimensionnables par incréments ;
-- nombre de colonnes adaptatif ;
-- réorganisation automatique des autres widgets en cas de déplacement/chevauchement ;
-- sauvegarde automatique de l'ordre, des positions et des dimensions.
-
-Cette grille n'est pas encore implémentée. Ne pas coder une grille ad hoc sans reprendre ces règles et définir son modèle de données.
-
-## 6. Inspector — panneau contextuel droit
-
-**Rôle :** afficher des informations et actions relatives à l'élément actuellement sélectionné, sans remplacer la page principale.
-
-Exemples :
-- détails d'un fichier sélectionné ;
-- propriétés d'une tâche ;
-- informations d'un client ;
-- métadonnées d'un document ;
-- détails d'un élément de Dashboard.
-
-Règles :
-- panneau facultatif, repliable ;
-- son contenu dépend du contexte de sélection ;
-- si aucun élément n'est sélectionné, afficher un état vide discret ;
-- éviter d'y placer les réglages globaux de l'application ;
-- ne pas dupliquer toute la page dans l'Inspector ;
-- sur viewport réduit, utiliser un panneau superposé ou un drawer plutôt que supprimer la fonctionnalité.
-
-## 7. Status bar — bandeau inférieur
-
-**Rôle :** afficher des informations globales compactes et des raccourcis.
-
-Contenu possible :
-- état de connexion au Core ;
-- état de synchronisation ou d'opérations longues ;
-- raccourcis clavier pertinents ;
-- informations techniques non intrusives.
-
-Ne pas y placer :
-- navigation principale ;
-- notifications détaillées ;
-- messages d'erreur persistants complets ;
-- actions métier propres à une page.
-
-L'état Core doit être présenté comme indisponible/non connecté tant qu'aucun Core réel n'est présent. Ne pas afficher un faux état « opérationnel ».
-
-## 8. Éléments transverses superposés
-
-Ces éléments ne doivent pas être intégrés à une zone de navigation :
-- palette de commandes ;
-- dialogues de confirmation ;
-- menus contextuels ;
-- toasts/messages temporaires ;
-- modales et assistants de sélection.
-
-Ils sont montés au niveau du Shell et invoqués par les pages ou services concernés. Les dialogues doivent rester accessibles au clavier et correctement gérés sur mobile.
-
-## 9. Où ranger les fichiers UI
-
-Convention cible (à appliquer progressivement, sans déplacer des fichiers inutilement) :
-
-| Élément | Emplacement recommandé |
+| Élément | Destination |
 |---|---|
-| Composition globale et layout | `src/shell/` |
-| Topbar, Rail, Sidebar, Inspector, StatusBar | `src/shell/components/` |
-| PageHeader, Breadcrumbs, EmptyState | `src/shell/components/` ou Design System si vraiment génériques |
-| Dashboard, Settings, Maintenance, Profil | `src/shell/pages/` |
-| Palette de commandes et overlays globaux | `src/shell/overlays/` |
-| Tokens, boutons, champs, primitives visuelles | `packages/design-system/` |
-| Pages et composants Banque | `modules/banque/` |
-| Pages et composants Documents | `modules/documents/` |
-| Pages et composants CRM | `modules/crm/` |
-| Contrats d'enregistrement et capacités de module | `packages/module-sdk/` |
-| Communication frontend ↔ Core | `packages/core-client/` |
+| Navigation globale et zones persistantes | src/shell/components/ShellChrome.tsx |
+| PageHeader, EmptyState, SectionCard | src/shell/components/PagePrimitives.tsx |
+| Palette globale | src/shell/components/CommandPalette.tsx |
+| Dashboard, Settings, Maintenance, Profil | src/shell/pages/ |
+| État global et assemblage des zones | src/shell/App.tsx |
+| Préférences du Shell | src/shell/hooks/ |
+| Types et métadonnées des modules | packages/module-sdk/ |
+| Manifeste d'un domaine | modules/<id>/manifest.ts |
+| Présentation et logique métier d'un module | modules/<id>/ |
+| Primitives graphiques génériques | packages/design-system/ |
+| Communication avec le Core | packages/core-client/ |
 
-Ne pas créer un composant partagé simplement parce qu'il est utilisé deux fois. Il doit avoir une responsabilité générique stable. Inversement, ne pas dupliquer une primitive visuelle commune dans chaque module.
+Règles supplémentaires :
+- aucun composant métier dans le Shell ;
+- aucun accès direct aux fichiers ou à SQLite depuis le frontend ;
+- pas de composant partagé prématuré uniquement parce qu'il est utilisé deux fois ;
+- pas de fausses données ou de fonctions simulées présentées comme réelles ;
+- toute nouvelle zone persistante doit être documentée ici avant d'être ajoutée.
 
-## 10. État réel actuel et cible
+## Raccourcis et comportements déjà présents
 
-**Actuel :**
-- l'essentiel du shell est encore regroupé dans `src/shell/App.tsx` ;
-- les styles sont regroupés dans `src/shell/shell.css` ;
-- la Topbar, le Rail, la Sidebar, Main, l'Inspector et la Status bar existent sous forme initiale ;
-- les pages sont statiques ou placeholders ;
-- la recherche, les notifications et certaines actions affichent des messages temporaires ;
-- le raccourci Ctrl+K est indiqué visuellement mais n'est pas encore une palette de commandes fonctionnelle.
+- Ctrl+K ou Cmd+K : ouvrir la palette de commandes.
+- Échap : fermer la palette.
+- La palette filtre pages, modules et actions de disposition.
+- Le filtre Sidebar recherche les modules.
+- Thème, densité, visibilité de Sidebar et Inspector sont mémorisés dans le stockage local du navigateur.
+- Les actions non implémentées (notifications, Core, stockage métier) doivent être signalées comme telles.
 
-**Cible progressive :**
-- extraire les zones dans des composants dédiés ;
-- isoler les pages transverses ;
-- centraliser la définition des routes et des modules ;
-- ajouter des états de chargement, erreur et indisponibilité ;
-- rendre le responsive complet ;
-- ne connecter les fonctions métier qu'après définition des contrats Core.
+## Responsive
 
-Toute modification doit préserver cette séparation des zones et mettre à jour ce document si leur responsabilité change.
+- Au-dessus de 760 px, la Sidebar est intégrée au layout et l'Inspector est latéral.
+- À 760 px et moins, la Sidebar est un tiroir superposé avec fond de fermeture.
+- À 900 px et moins, l'Inspector est un panneau superposé.
+- Sous 520 px, les libellés secondaires de Topbar et la zone de raccourcis secondaire sont masqués pour conserver la place utile.
+
+Toute modification de ces seuils ou de ces responsabilités doit être répercutée dans ce document.
